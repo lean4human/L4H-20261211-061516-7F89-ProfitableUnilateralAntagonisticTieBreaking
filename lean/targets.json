@@ -24,6 +24,30 @@
           "value": "这一存在性结果表明，当对方保持友善时，单方承诺采用对抗式平局决策可以严格提高改用者本人的均衡收益。比较的两种约定组合各自通过逆向归纳求取均衡。"
         }
       },
+      "review": {
+        "boundary_cases": "An empty legal-move list yields a zero payoff pair even for a nonempty subtraction set. A removal equal to the heap is legal. When multiple maximizing moves share both payoffs, the returned pair does not depend on which such move is encountered first.",
+        "correspondence": {
+          "conclusion": "The first player’s own payoff strictly increases after the first player alone switches, or the second player’s own payoff strictly increases after the second player alone switches, for at least one common ruleset and heap.",
+          "correspondence": "A row stores the four outcome pairs ordered with the mover first. Positive legal moves read earlier rows under the swapped convention, then reorder the payoff and credit the move. The two strict comparisons read the initial coordinates of the respective deviators.",
+          "definitions": "The introduction supplies alternating play, personal cumulative utility and consistent commitments. Definition Two on pages four and five gives the four ordered profiles, dual convention, terminal rule and preference between legal options.",
+          "hypotheses": "The subtraction set contains positive moves, the heap is a natural number, and commitments remain attached to the players throughout the game. The target’s duplicate-free nonempty list represents the relevant finite set.",
+          "reviewer": "site-review-uBzkgEIz2Tco8WufehOHVelMr27IDVvVkbZMRKuLiso",
+          "scope": "This is the independent Question One in subsection One of Section One. The source appendix answers the existential question. Section Two’s Conjecture Four treats a simultaneous switch, and Section Six’s Problems Five and Six ask for a classification and a different starting profile, respectively.",
+          "source_statement": "The question at the end of page three fixes the initial friendly commitments and asks whether either player benefits by becoming antagonistic. Question One on page four gives this existence question its numbered statement."
+        },
+        "dependencies": "The target imports Mathlib and defines its payoffs, four convention pairs, row lookup, choice rule and finite table internally. The recurrence interpretation uses the introduction and Definition Two, with attribution of the affirmative witness to the appendix on pages eighteen and nineteen and Table Three on page twenty-two.",
+        "domains": "The model uses the nonnegative natural heaps and positive allowable removals. At a fixed heap, restricting the set to removals at most that heap preserves all smaller subgames. A strict-gain witness must have a legal removal, so the restricted set is nonempty and has a duplicate-free enumeration.",
+        "evidence": {
+          "audit_sha256": "aa5da1c5e91e281f5810706aaa306d9e2c598dd14ef366b5c3759a7e1397e180",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7eb994b37cb06c64bc61aa24b6f0e41ba46a8efe1a6253d92c9dc1cc2c1e402a"
+        },
+        "nonvacuity": "The authors exhibit allowable removals of four, five and nine at a heap of sixty-one. The second player’s strict gain from twenty-eight to twenty-nine establishes the relevant disjunct. Lemma Eight rules out this gain for either deviator on exactly two allowable removals.",
+        "preparer": "site-publication-a8d8f62d1bd9ebda86835db32c10fb60947c6d89",
+        "reviewer": "site-review-uBzkgEIz2Tco8WufehOHVelMr27IDVvVkbZMRKuLiso",
+        "source_sha256": "e79b91eb8421b8c2a91fbd9ebdb78c265b567d515ce592fe00d942c83df08bb0",
+        "target_digest": "a0c58bbad45ec6bd3414c042a37c0410621f34dbd60a173966fae172b6e0ff43"
+      },
       "source": {
         "authors": [
           "Anjali Bhagat",
@@ -37,7 +61,7 @@
         "revision": "a8d8f62d1bd9ebda86835db32c10fb60947c6d89",
         "sha256": "e79b91eb8421b8c2a91fbd9ebdb78c265b567d515ce592fe00d942c83df08bb0"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "a0c58bbad45ec6bd3414c042a37c0410621f34dbd60a173966fae172b6e0ff43"
     }
   }
