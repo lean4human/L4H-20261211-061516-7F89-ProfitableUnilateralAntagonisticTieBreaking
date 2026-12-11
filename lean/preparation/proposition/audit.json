@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "If the truncated set is empty, the heap is terminal in every profile and both coordinates are zero, which prevents any strict gain. A finite list also determines a valid positive-integer source set.",
+      "clause": "existential-inputs",
+      "conclusion": "Fixed-heap play only sees moves at most the initial heap. Truncating the source set there preserves the outcome under every profile, so a strict-gain witness has a finite list representative.",
+      "definitions": "A duplicate-free list represents its set of elements. Natural heap sizes include zero, as in Definition Two.",
+      "dependencies": "Induction on the heap gives independence from unusable moves and list order because all recursive calls use smaller heaps and the selected payoff pair is determined by the two priorities.",
+      "hypotheses": "Every listed move is positive and the list is nonempty. These conditions realize the positive subtraction domain and the use of its minimum in the source.",
+      "nonvacuity": "The source gives three distinct positive removals, four, five, and nine, and a heap of sixty-one, satisfying all list and heap conditions.",
+      "quantifiers": "One subtraction set and one initial heap are existentially quantified. The same witnesses are used throughout the payoff comparison.",
+      "scope_and_credit": "The positive subtraction domain comes from the introduction. The existential quantifier captures Question One and its preceding question about either of two initially friendly players.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Heap zero and heaps below the smallest move both terminate. A legal move equal to the heap reaches the terminal zero-heap row.",
+      "clause": "legal-moves-and-terminal-payoff",
+      "conclusion": "The next-row construction produces a terminal payoff or a payoff from a legal candidate for each of the four convention profiles.",
+      "definitions": "The current mover keeps the removed items as personal utility. With an empty legal-move list, the remaining payoff pair is zero.",
+      "dependencies": "The legal-step filter realizes the intersection in Definition Two. A strictly smaller index is present in the prefix table when a recursive payoff is read.",
+      "hypotheses": "The positivity test and the weak upper bound include a removal of the entire heap and ensure the resulting heap is strictly smaller.",
+      "nonvacuity": "At the paper’s heap of sixty-one, all three listed removals are legal. Heaps below four for that same set exercise the terminal case.",
+      "quantifiers": "At every heap and for every profile, the legal options are the listed positive moves bounded by that heap.",
+      "scope_and_credit": "The rules of alternating play come from the introduction and the legal-domain and terminal rules occur in Definition Two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal conventions are unchanged by the swap. The mixed conventions are exchanged, and every profile has the same zero pair at termination.",
+      "clause": "persistent-player-conventions",
+      "conclusion": "At the initial heap, the friendly-then-antagonistic profile changes only the second player and the antagonistic-then-friendly profile changes only the first.",
+      "definitions": "False denotes friendly and true denotes antagonistic. The first convention belongs to the current mover, and the second to the opponent.",
+      "dependencies": "The four boolean pairs match the four entries of the payoff row. The branch of the selection rule for the current turn depends on its first boolean.",
+      "hypotheses": "Each player keeps the announced rule throughout a play. Swapping positions when the turn passes carries each convention with its player.",
+      "nonvacuity": "All four profiles occur in Definition Two and Table Three. They allow predictions for each of the two separately committed players.",
+      "quantifiers": "Every heap row stores an outcome for each of the four ordered combinations of the two individual conventions.",
+      "scope_and_credit": "Section Two lists the profiles and their duals. The authors describe fixed commitments in the introduction and immediately after Definition Two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An exact-heap move yields the removed amount and zero. At a terminal heap there is no candidate that consults a predecessor row.",
+      "clause": "dual-and-continuation-coordinates",
+      "conclusion": "The candidate pair adds the removed amount to the continuation’s second coordinate and places the continuation’s first coordinate in the opponent’s position.",
+      "definitions": "The continuation pair places the opponent, now the mover, first. The current mover keeps the removed amount and receives the second continuation coordinate.",
+      "dependencies": "The table starts with an empty prefix and appends the row for each successive index. Legal steps then access existing rows, so the default lookup value is irrelevant on those calls.",
+      "hypotheses": "A legal step is positive and no larger than the heap. Its predecessor row is already in the table, including the row for heap zero.",
+      "nonvacuity": "The appendix follows mixed profiles through the dual profile for each of the three available removals in its heap-of-sixty-one example.",
+      "quantifiers": "For each legal removal from any nonterminal heap and for each convention profile, the continuation uses that profile’s dual at the smaller heap.",
+      "scope_and_credit": "Definition Two supplies the dual convention and the continuation-coordinate equations. This clause encodes its recursion for any legal candidate.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A single legal option yields its candidate pair. When multiple moves tie in both coordinates, choosing any of them yields the same payoff pair.",
+      "clause": "backward-induction-and-ties",
+      "conclusion": "The pairwise choice preserves the best primary payoff and the stipulated secondary extremum, so folding from the first candidate gives the backward-induction outcome.",
+      "definitions": "The mover maximizes personal payoff first. Among the candidates attaining that maximum, the mover maximizes the opponent’s payoff when friendly and minimizes it when antagonistic.",
+      "dependencies": "The fold takes a maximum in the lexicographic order with the second-coordinate comparison set by the mover’s convention. The source’s third footnote explains the harmless tie between equal payoff pairs.",
+      "hypotheses": "Secondary comparison is reached exactly when the two primary payoffs coincide. Empty options use the separate terminal case.",
+      "nonvacuity": "On page nineteen, all three friendly-then-antagonistic options give the starter thirty-two, so friendliness resolves the tie in favor of the opponent’s payoff of twenty-nine.",
+      "quantifiers": "At every nonterminal heap, the fold compares all legal candidates within the fixed profile and its mover’s convention.",
+      "scope_and_credit": "Definition Two and the commitment discussion establish the priorities. This clause covers pure subgame-perfect equilibrium payoffs under these announced conventions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An equality fails the strict comparison. A change only in the nondeviating player’s payoff cannot make either corresponding disjunct true.",
+      "clause": "strict-unilateral-gain",
+      "conclusion": "The first Lean inequality is the starter’s baseline payoff strictly below its payoff with the starter antagonistic. The second compares the follower’s payoff when only the follower switches.",
+      "definitions": "At the initial heap, the first payoff coordinate is the starter’s and the second is the follower’s. Both comparison baselines use the all-friendly profile.",
+      "dependencies": "The comparison uses the previously defined outcomes at the same heap and subtraction set for each profile, with all smaller subgames recomputed under the chosen commitments.",
+      "hypotheses": "The ruleset, initial heap, and the other player’s friendly commitment are fixed across each comparison. Equilibrium is evaluated under each complete profile.",
+      "nonvacuity": "Table Three at a heap of sixty-one gives the second player twenty-eight with both friendly and twenty-nine with only the second player antagonistic, establishing the right disjunct.",
+      "quantifiers": "There must exist one ruleset and one heap satisfying at least one of the two comparisons. Either player’s own strict improvement suffices.",
+      "scope_and_credit": "Question One belongs to Bhagat, Kulkarni, Larsson, and Murali, whose appendix answers it affirmatively. Their Conjecture Four compares both players switching, and Problem Five seeks a classification.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7eb994b37cb06c64bc61aa24b6f0e41ba46a8efe1a6253d92c9dc1cc2c1e402a",
+  "repository": "lean4human/L4H-20261211-061516-7F89-ProfitableUnilateralAntagonisticTieBreaking",
+  "reviewer_operation": "site-review-uBzkgEIz2Tco8WufehOHVelMr27IDVvVkbZMRKuLiso",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The clauses cover the full numbered existential question and its preceding commitment context, the positive subtraction and nonnegative heap domains, the four fixed profiles and duals, terminal and legal moves, the ordered recursive payoffs, both tie-breaking priorities and both strict comparisons. Replacing the ruleset by its finite part at the initial heap preserves all relevant outcomes by induction, and a strict gain requires a nonempty legal part. The authors’ appendix and Table Three give a positive instance of the second comparison, so the written result answers the exact existential target.",
+  "source_digest": "e79b91eb8421b8c2a91fbd9ebdb78c265b567d515ce592fe00d942c83df08bb0",
+  "target_id": "proposition"
+}
