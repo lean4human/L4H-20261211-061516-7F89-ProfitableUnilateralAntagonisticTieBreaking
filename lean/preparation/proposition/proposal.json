@@ -1,0 +1,108 @@
+{
+  "clauses": [
+    {
+      "excerpt": "In a two-player self-interest cumulative subtraction game, both players initially commit to friendly tie-breaking. Does there exist a nonempty subtraction set \\(S\\subseteq\\mathbb{Z}_{>0}\\) and an initial heap size \\(h\\in\\mathbb{Z}_{\\ge 0}\\) for which one player can strictly increase their own pure subgame-perfect equilibrium payoff by switching to deterministic antagonistic tie-breaking while the other player stays friendly?",
+      "id": "existential-inputs",
+      "lean_fragment": "  ∃ (subtractions : List Nat) (heap : Nat),\n    subtractions ≠ [] ∧ (∀ step ∈ subtractions, 0 < step) ∧ subtractions.Nodup ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The players alternate. At heap size \\(k\\), the mover removes some \\(s\\in S\\) with \\(s\\le k\\), adds \\(s\\) to their own cumulative payoff, and passes play to the opponent. When there is no legal removal, the two remaining payoffs are \\((0,0)\\).",
+      "id": "legal-moves-and-terminal-payoff",
+      "lean_fragment": "  let nextRow : List Nat → Nat → List Row → Row := fun subtractions heap table =>\n    let legal := subtractions.filter fun step => decide (0 < step ∧ step ≤ heap)\n    let entry : Convention → Payoff := fun convention =>\n      let candidates := legal.map fun step =>\n        let previous := (table[heap - step]?).getD zeroRow\n        let continuation := readRow previous (convention.2, convention.1)\n        (continuation.2 + step, continuation.1)\n      match candidates with\n      | [] => zero\n      | first :: rest => rest.foldl (choose convention) first\n    ((entry fvf, entry fva), (entry avf, entry ava))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A profile lists the two conventions in turn order. The profiles are \\(\\mathrm{FvF}\\), \\(\\mathrm{FvA}\\), \\(\\mathrm{AvF}\\), and \\(\\mathrm{AvA}\\), where \\(\\mathrm{F}\\) is friendly and \\(\\mathrm{A}\\) is antagonistic. Each player uses the same announced convention throughout the game tree.",
+      "id": "persistent-player-conventions",
+      "lean_fragment": "  let fvf : Convention := (false, false)\n  let fva : Convention := (false, true)\n  let avf : Convention := (true, false)\n  let ava : Convention := (true, true)\n  let zero : Payoff := (0, 0)\n  let zeroRow : Row := ((zero, zero), (zero, zero))\n  let readRow : Row → Convention → Payoff := fun row convention =>\n    if convention.1 then\n      if convention.2 then row.2.2 else row.2.1\n    else\n      if convention.2 then row.1.2 else row.1.1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At any subgame, if the outcome at heap \\(k-s\\) with the conventions swapped is \\((a,b)\\) in the new mover's order, then removal \\(s\\) yields \\((s+b,a)\\) in the current mover's order.",
+      "id": "dual-and-continuation-coordinates",
+      "lean_fragment": "      let candidates := legal.map fun step =>\n        let previous := (table[heap - step]?).getD zeroRow\n        let continuation := readRow previous (convention.2, convention.1)\n        (continuation.2 + step, continuation.1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Backward induction maximizes the first coordinate among legal removals. Within those maximizing removals the friendly convention maximizes the second coordinate and the antagonistic convention minimizes it.",
+      "id": "backward-induction-and-ties",
+      "lean_fragment": "  let choose : Convention → Payoff → Payoff → Payoff := fun convention left right =>\n    if right.1 < left.1 then left\n    else if left.1 < right.1 then right\n    else if convention.1 then\n      if left.2 ≤ right.2 then left else right\n    else\n      if right.2 ≤ left.2 then left else right",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write \\(o_i^X(S,h)\\) for player \\(i\\)'s payoff under profile \\(X\\), with \\(i=1\\) the starting player and \\(i=2\\) the second player. The question asks whether some \\(S,h\\) satisfy at least one of the following inequalities.\n\n$$\n\\begin{aligned}\no_1^{\\mathrm{AvF}}(S,h) &> o_1^{\\mathrm{FvF}}(S,h),\\\\\no_2^{\\mathrm{FvA}}(S,h) &> o_2^{\\mathrm{FvF}}(S,h).\n\\end{aligned}\n$$",
+      "id": "strict-unilateral-gain",
+      "lean_fragment": "      ((outcome subtractions fvf heap).1 < (outcome subtractions avf heap).1 ∨\n        (outcome subtractions fvf heap).2 < (outcome subtractions fva heap).2)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-a8d8f62d1bd9ebda86835db32c10fb60947c6d89",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target formalizes the existence of a subtraction set and initial heap where one player gains strictly from switching alone. It computes both players’ payoffs by backward induction for each fixed pair of commitments.",
+      "credit": "Anjali Bhagat, Tanmay Kulkarni, Urban Larsson, and Divya Murali posed Question One and answered it affirmatively in their appendix. At a heap of sixty-one with removals of four, five, and nine, the second player gains one unit by switching alone.",
+      "motivation": "Players always seek the highest personal payoff, yet their commitments in tied subgames can alter earlier choices. The question asks whether committing to antagonistic tie-breaking can raise a player’s own equilibrium payoff while the other player stays friendly.",
+      "statement": "In a two-player self-interest cumulative subtraction game, both players initially commit to friendly tie-breaking. Does there exist a nonempty subtraction set \\(S\\subseteq\\mathbb{Z}_{>0}\\) and an initial heap size \\(h\\in\\mathbb{Z}_{\\ge 0}\\) for which one player can strictly increase their own pure subgame-perfect equilibrium payoff by switching to deterministic antagonistic tie-breaking while the other player stays friendly?\n\nWrite \\(o_i^X(S,h)\\) for player \\(i\\)'s payoff under profile \\(X\\), with \\(i=1\\) the starting player and \\(i=2\\) the second player. The question asks whether some \\(S,h\\) satisfy at least one of the following inequalities.\n\n$$\n\\begin{aligned}\no_1^{\\mathrm{AvF}}(S,h) &> o_1^{\\mathrm{FvF}}(S,h),\\\\\no_2^{\\mathrm{FvA}}(S,h) &> o_2^{\\mathrm{FvF}}(S,h).\n\\end{aligned}\n$$",
+      "title": "Can switching alone to antagonistic tie-breaking increase a player's payoff?"
+    },
+    "zh": {
+      "contribution": "Lean 将原题表述为减法集与初始堆大小的存在性命题，要求至少一位玩家单方改用对抗规则后严格获益。程序按每对固定约定逆向计算两位玩家的收益。",
+      "credit": "安贾利·巴加特、坦迈·库尔卡尼、乌尔班·拉尔松和迪维娅·穆拉利提出问题一，并在同篇论文的附录中给出肯定答案。初始堆有六十一件物品、每次可取四件、五件或九件时，后手单独改用对抗规则可多得一件。",
+      "motivation": "两位玩家始终优先追求各自的最高收益，但他们在收益相同的选项之间怎样选择，会影响更早局面的决策。问题考察当对方保持友善时，单方承诺采用对抗式平局决策能否提高自己的均衡收益。",
+      "statement": "在双人自利累积减法游戏中，两位玩家起初都承诺采用友善式平局决策。是否存在非空减法集 \\(S\\subseteq\\mathbb{Z}_{>0}\\) 和初始堆大小 \\(h\\in\\mathbb{Z}_{\\ge 0}\\)，使其中一位玩家在另一位保持友善的情况下，通过单方改用确定性的对抗式平局决策，严格提高自己的纯策略子博弈完美均衡收益？\n\n记 \\(o_i^X(S,h)\\) 为约定组合 \\(X\\) 下玩家 \\(i\\) 的收益，其中 \\(i=1\\) 为先手，\\(i=2\\) 为后手。问题是是否存在 \\(S,h\\) 使下列两个不等式中至少一个成立。\n\n$$\n\\begin{aligned}\no_1^{\\mathrm{AvF}}(S,h) &> o_1^{\\mathrm{FvF}}(S,h),\\\\\no_2^{\\mathrm{FvA}}(S,h) &> o_2^{\\mathrm{FvF}}(S,h).\n\\end{aligned}\n$$",
+      "title": "单方改用对抗式平局决策能否提高自身收益？"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-061516-7F89-ProfitableUnilateralAntagonisticTieBreaking",
+  "review_scope": {
+    "boundary_cases": "An empty legal-move list yields a zero payoff pair even for a nonempty subtraction set. A removal equal to the heap is legal. When multiple maximizing moves share both payoffs, the returned pair does not depend on which such move is encountered first.",
+    "correspondence": {
+      "conclusion": "The first player’s own payoff strictly increases after the first player alone switches, or the second player’s own payoff strictly increases after the second player alone switches, for at least one common ruleset and heap.",
+      "correspondence": "A row stores the four outcome pairs ordered with the mover first. Positive legal moves read earlier rows under the swapped convention, then reorder the payoff and credit the move. The two strict comparisons read the initial coordinates of the respective deviators.",
+      "definitions": "The introduction supplies alternating play, personal cumulative utility and consistent commitments. Definition Two on pages four and five gives the four ordered profiles, dual convention, terminal rule and preference between legal options.",
+      "hypotheses": "The subtraction set contains positive moves, the heap is a natural number, and commitments remain attached to the players throughout the game. The target’s duplicate-free nonempty list represents the relevant finite set.",
+      "reviewer": "site-review-uBzkgEIz2Tco8WufehOHVelMr27IDVvVkbZMRKuLiso",
+      "scope": "This is the independent Question One in subsection One of Section One. The source appendix answers the existential question. Section Two’s Conjecture Four treats a simultaneous switch, and Section Six’s Problems Five and Six ask for a classification and a different starting profile, respectively.",
+      "source_statement": "The question at the end of page three fixes the initial friendly commitments and asks whether either player benefits by becoming antagonistic. Question One on page four gives this existence question its numbered statement."
+    },
+    "dependencies": "The target imports Mathlib and defines its payoffs, four convention pairs, row lookup, choice rule and finite table internally. The recurrence interpretation uses the introduction and Definition Two, with attribution of the affirmative witness to the appendix on pages eighteen and nineteen and Table Three on page twenty-two.",
+    "domains": "The model uses the nonnegative natural heaps and positive allowable removals. At a fixed heap, restricting the set to removals at most that heap preserves all smaller subgames. A strict-gain witness must have a legal removal, so the restricted set is nonempty and has a duplicate-free enumeration.",
+    "nonvacuity": "The authors exhibit allowable removals of four, five and nine at a heap of sixty-one. The second player’s strict gain from twenty-eight to twenty-nine establishes the relevant disjunct. Lemma Eight rules out this gain for either deviator on exactly two allowable removals.",
+    "preparer": "site-publication-a8d8f62d1bd9ebda86835db32c10fb60947c6d89",
+    "reviewer": "site-review-uBzkgEIz2Tco8WufehOHVelMr27IDVvVkbZMRKuLiso",
+    "source_sha256": "e79b91eb8421b8c2a91fbd9ebdb78c265b567d515ce592fe00d942c83df08bb0",
+    "target_digest": "a0c58bbad45ec6bd3414c042a37c0410621f34dbd60a173966fae172b6e0ff43"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Anjali Bhagat",
+      "Tanmay Kulkarni",
+      "Urban Larsson",
+      "Divya Murali"
+    ],
+    "locator": "Section One, subsection One, Question One on page four. The motivating paragraph is on page three. Definition Two is in Section Two on pages four and five. Appendix, page nineteen, the second ruleset example, and Table Three on page twenty-two, the row for a heap of sixty-one.",
+    "path": "README.md",
+    "prior_credit": "Anjali Bhagat, Tanmay Kulkarni, Urban Larsson, and Divya Murali asked the question and gave an affirmative answer in the appendix of the same paper. Their example uses a heap of sixty-one and allowed removals of four, five, and nine. The second player alone switches to the antagonistic convention and increases their payoff from twenty-eight to twenty-nine.",
+    "revision": "a8d8f62d1bd9ebda86835db32c10fb60947c6d89",
+    "sha256": "e79b91eb8421b8c2a91fbd9ebdb78c265b567d515ce592fe00d942c83df08bb0"
+  },
+  "source_digest": "e79b91eb8421b8c2a91fbd9ebdb78c265b567d515ce592fe00d942c83df08bb0",
+  "sources": {
+    "README.md": {
+      "sha256": "e79b91eb8421b8c2a91fbd9ebdb78c265b567d515ce592fe00d942c83df08bb0"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let Payoff := Nat × Nat\n  let Convention := Bool × Bool\n  let Row := (Payoff × Payoff) × (Payoff × Payoff)\n  let fvf : Convention := (false, false)\n  let fva : Convention := (false, true)\n  let avf : Convention := (true, false)\n  let ava : Convention := (true, true)\n  let zero : Payoff := (0, 0)\n  let zeroRow : Row := ((zero, zero), (zero, zero))\n  let readRow : Row → Convention → Payoff := fun row convention =>\n    if convention.1 then\n      if convention.2 then row.2.2 else row.2.1\n    else\n      if convention.2 then row.1.2 else row.1.1\n  let choose : Convention → Payoff → Payoff → Payoff := fun convention left right =>\n    if right.1 < left.1 then left\n    else if left.1 < right.1 then right\n    else if convention.1 then\n      if left.2 ≤ right.2 then left else right\n    else\n      if right.2 ≤ left.2 then left else right\n  let nextRow : List Nat → Nat → List Row → Row := fun subtractions heap table =>\n    let legal := subtractions.filter fun step => decide (0 < step ∧ step ≤ heap)\n    let entry : Convention → Payoff := fun convention =>\n      let candidates := legal.map fun step =>\n        let previous := (table[heap - step]?).getD zeroRow\n        let continuation := readRow previous (convention.2, convention.1)\n        (continuation.2 + step, continuation.1)\n      match candidates with\n      | [] => zero\n      | first :: rest => rest.foldl (choose convention) first\n    ((entry fvf, entry fva), (entry avf, entry ava))\n  let outcome : List Nat → Convention → Nat → Payoff := fun subtractions convention heap =>\n    let table := Nat.rec (motive := fun _ => List Row) []\n      (fun index previous => previous ++ [nextRow subtractions index previous]) (heap + 1)\n    readRow ((table[heap]?).getD zeroRow) convention\n  ∃ (subtractions : List Nat) (heap : Nat),\n    subtractions ≠ [] ∧ (∀ step ∈ subtractions, 0 < step) ∧ subtractions.Nodup ∧\n      ((outcome subtractions fvf heap).1 < (outcome subtractions avf heap).1 ∨\n        (outcome subtractions fvf heap).2 < (outcome subtractions fva heap).2)\n",
+    "state": "preparing",
+    "target_digest": "a0c58bbad45ec6bd3414c042a37c0410621f34dbd60a173966fae172b6e0ff43"
+  },
+  "target_id": "proposition"
+}
